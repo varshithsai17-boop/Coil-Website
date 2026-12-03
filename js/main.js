@@ -128,6 +128,7 @@
   });
 
   /* ---------- Registration ---------- */
+  // One Google Form per theme. Links and closing dates live in js/config.js.
   var themeNames = {
     1: 'Algorithmic Governance & Management Across Borders',
     2: 'Occupational Health, Safety & Environmental Sustainability',
@@ -135,81 +136,134 @@
     4: 'Affective Labour, Subjectivity and the Self',
     5: 'Postcolonialism, Empire & Digital Labour Geography'
   };
+  var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December'];
+  var themeCfg = cfg.themes || {};
+  var now = Date.now();
 
-  function embedUrl(url) {
-    if (/docs\.google\.com\/forms/.test(url) && !/embedded=true/.test(url)) {
-      return url + (url.indexOf('?') === -1 ? '?' : '&') + 'embedded=true';
-    }
-    return url;
-  }
-
-  var perTheme = cfg.themeFormUrls || {};
-  var hasPerTheme = Object.keys(perTheme).some(function (k) { return perTheme[k]; });
-  var registrationOpen = Boolean(cfg.formUrl) || hasPerTheme;
-
-  $$('[data-registration-status]').forEach(function (pill) {
-    pill.textContent = registrationOpen
-      ? (cfg.openLabel || 'Registrations are open')
-      : (cfg.closedLabel || pill.textContent);
+  var themesState = Object.keys(themeNames).map(function (id) {
+    var c = themeCfg[id] || {};
+    var parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(c.closes || '');
+    // A theme closes at the end of its closing day, India time.
+    var end = parts ? Date.parse(c.closes + 'T23:59:59+05:30') : NaN;
+    return {
+      id: id,
+      name: themeNames[id],
+      url: c.formUrl || '',
+      dateText: parts ? Number(parts[3]) + ' ' + months[Number(parts[2]) - 1] + ' ' + parts[1] : '',
+      closed: !isNaN(end) && now > end
+    };
   });
 
-  if (registrationOpen) {
-    var panel = $('.reg-panel');
-    var frame = $('[data-reg-frame]');
-    var link = $('[data-reg-link]');
-    var hint = $('[data-reg-hint]');
-    var picker = null;
+  var anyOpen = themesState.some(function (t) { return t.url && !t.closed; });
+  var anyForm = themesState.some(function (t) { return t.url; });
 
-    panel.classList.add('reg-panel--open');
-    $('.registration__grid').classList.add('is-open');
-    $('[data-reg-closed]').hidden = true;
-    $('[data-reg-open]').hidden = false;
+  $$('[data-registration-status]').forEach(function (pill) {
+    pill.textContent = anyOpen
+      ? (cfg.openLabel || 'Registrations are open')
+      : (anyForm ? 'Registrations are closed' : (cfg.closedLabel || pill.textContent));
+  });
 
-    var show = function (themeId) {
-      var url = (themeId && perTheme[themeId]) || cfg.formUrl || '';
-      if (!url) {
-        frame.innerHTML = '';
-        hint.textContent = 'Registration for this theme is not open yet.';
-        link.parentNode.hidden = true;
-        return;
+  themesState.forEach(function (t) {
+    // Dates on the page follow js/config.js.
+    if (t.dateText) {
+      var line = $('[data-deadline="' + t.id + '"] strong');
+      if (line) line.textContent = t.dateText;
+      var dd = $('[data-deadline-date="' + t.id + '"]');
+      if (dd) dd.textContent = t.dateText;
+      var cell = $('[data-deadline-row="' + t.id + '"] td');
+      if (cell) cell.textContent = t.dateText;
+    }
+    if (t.closed) {
+      var bar = $('[data-deadline="' + t.id + '"]');
+      if (bar) bar.innerHTML = 'Registration closed on <strong>' + t.dateText + '</strong>';
+      var row = $('[data-deadline-row="' + t.id + '"]');
+      if (row) {
+        row.classList.add('is-closed');
+        $('td', row).innerHTML = t.dateText + ' <span class="closed-tag">Closed</span>';
       }
-      hint.textContent = themeId && perTheme[themeId]
-        ? 'You are registering for Theme 0' + themeId + ': ' + themeNames[themeId] + '.'
-        : 'Choose your theme in the form. Each theme takes a maximum of 50 students.';
-      link.parentNode.hidden = false;
-      link.href = url;
-      var iframe = doc.createElement('iframe');
-      iframe.src = embedUrl(url);
-      iframe.title = 'COIL registration form';
-      iframe.loading = 'lazy';
-      frame.innerHTML = '';
-      frame.appendChild(iframe);
-      if (picker && themeId) picker.value = String(themeId);
-    };
-
-    if (hasPerTheme) {
-      picker = doc.createElement('select');
-      picker.className = 'reg-panel__picker';
-      picker.setAttribute('aria-label', 'Theme to register for');
-      Object.keys(themeNames).forEach(function (id) {
-        var opt = doc.createElement('option');
-        opt.value = id;
-        opt.textContent = '0' + id + ' — ' + themeNames[id];
-        picker.appendChild(opt);
-      });
-      picker.addEventListener('change', function () { show(Number(picker.value)); });
-      frame.parentNode.insertBefore(picker, frame);
-      show(Number(Object.keys(perTheme).filter(function (k) { return perTheme[k]; })[0]) || 1);
-    } else {
-      show(null);
     }
 
-    $$('[data-register]').forEach(function (a) {
-      a.textContent = 'Register for this theme';
-      a.addEventListener('click', function () {
-        if (hasPerTheme) show(Number(a.getAttribute('data-register')));
-      });
+    // The button inside each theme's details.
+    $$('[data-register="' + t.id + '"]').forEach(function (a) {
+      if (t.closed) {
+        a.textContent = 'Registration closed';
+        a.removeAttribute('href');
+        a.setAttribute('aria-disabled', 'true');
+        a.classList.add('is-disabled');
+      } else if (t.url) {
+        a.textContent = 'Register for this theme';
+        a.href = t.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+      } else {
+        a.textContent = 'Registration details';
+      }
     });
+  });
+
+  // The Register window: every theme with its date, and "Closed" once the date has passed.
+  var dialog = $('#register-dialog');
+  var list = $('[data-reg-list]');
+  var openBtn = $('[data-open-register]');
+
+  if (dialog && list && anyForm) {
+    themesState.forEach(function (t) {
+      var li = doc.createElement('li');
+      if (t.closed || !t.url) li.className = 'is-closed';
+
+      var num = doc.createElement('span');
+      num.className = 'reg-list__num';
+      num.textContent = '0' + t.id;
+
+      var title = doc.createElement('strong');
+      title.className = 'reg-list__title';
+      title.textContent = t.name;
+
+      var date = doc.createElement('span');
+      date.className = 'reg-list__date';
+      date.textContent = t.closed ? 'Closed on ' + t.dateText : 'Register by ' + t.dateText;
+
+      var action;
+      if (t.url && !t.closed) {
+        action = doc.createElement('a');
+        action.className = 'btn btn--navy';
+        action.href = t.url;
+        action.target = '_blank';
+        action.rel = 'noopener';
+        action.textContent = 'Register';
+        action.setAttribute('aria-label', 'Register for Theme 0' + t.id + ': ' + t.name);
+      } else {
+        action = doc.createElement('span');
+        action.className = 'closed-tag';
+        action.textContent = t.closed ? 'Closed' : 'Opening soon';
+      }
+
+      li.appendChild(num);
+      li.appendChild(title);
+      li.appendChild(date);
+      li.appendChild(action);
+      list.appendChild(li);
+    });
+
+    var title3 = $('[data-reg-title]');
+    if (title3) title3.textContent = anyOpen ? 'Register your team' : 'Registration is closed';
+
+    var openDialog = function () {
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+    };
+    var closeDialog = function () {
+      if (typeof dialog.close === 'function') dialog.close();
+      else dialog.removeAttribute('open');
+    };
+    if (openBtn) {
+      openBtn.hidden = false;
+      openBtn.addEventListener('click', openDialog);
+    }
+    $$('[data-close-register]').forEach(function (b) { b.addEventListener('click', closeDialog); });
+    // A click on the dimmed area outside the window closes it.
+    dialog.addEventListener('click', function (e) { if (e.target === dialog) closeDialog(); });
   }
 
   /* ---------- Footer ---------- */

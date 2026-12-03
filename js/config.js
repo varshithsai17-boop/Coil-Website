@@ -1,33 +1,25 @@
 /*
-  COIL site settings. This is the only file you need to edit to open registration.
+  COIL site settings. This is the only file to edit for registration.
 
-  HOW TO OPEN REGISTRATION
-  1. Create the Google Form (or one form per theme).
-  2. In the form, click Send > the link icon, and copy the link.
-  3. Paste it between the quotes after formUrl below, and save this file.
-     The "Opens December 2026" panel on the page is replaced by the form itself.
+  Each theme has its own Google Form and its own closing date.
+    formUrl  the form's link (in the form: Send > link icon > Copy). Leave "" to hide the Register button.
+    closes   last day to register, as YEAR-MONTH-DAY. After that day (India time) the page shows "Closed".
 
-  One form for all themes:   fill in formUrl only.
-  A separate form per theme: fill in themeFormUrls. The page then shows a
-                             theme picker above the form.
+  The dates shown on the page are taken from here, so change a date in this file only.
 */
 window.COIL_CONFIG = {
-  // Single registration form (Google Form link). Leave "" while registration is closed.
-  formUrl: "",
-
-  // Optional: one form per theme. Leave "" for themes that share the main form.
-  themeFormUrls: {
-    1: "",
-    2: "",
-    3: "",
-    4: "",
-    5: ""
+  themes: {
+    1: { formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdyHW95z3qgSyiNUcOQCvjdVBZ23J7aF58m1y5zJ6olFJON2Q/viewform", closes: "2027-01-25" },
+    2: { formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSc2L9nEGVyXrDcx4_61zKVJS5QrPheajJdcZPKqZRJ5bvTj9w/viewform", closes: "2027-01-20" },
+    3: { formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfVZlY1qtTFISh9Re8uMq0s5tGN2k2lusGQR0L3-FBPs8WLiQ/viewform", closes: "2027-01-25" },
+    4: { formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSeFdpGaKzub1TCDL-MmkdRmoQZZFxEVMy4vbabPBdl-ILmL_Q/viewform", closes: "2027-01-25" },
+    5: { formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSc4Sd8HxOqZQZ4pSiAs9OTdM6WncrEy6AoqP1HanDYKympFgA/viewform", closes: "2027-01-25" }
   },
 
-  // Shown in the top bar while registration is closed.
+  // Shown in the top bar while no form link is set.
   closedLabel: "Registrations open December 2026",
 
-  // Shown in the top bar once a form link is set.
+  // Shown in the top bar once at least one theme is open for registration.
   openLabel: "Registrations are open",
 
   // Optional enquiries email shown in the footer, for example "coil@christuniversity.in".
