@@ -1706,3 +1706,226 @@ ol.objectives li::before {
   .reg-list li > .btn, .reg-list li > .closed-tag { grid-column: 2; grid-row: 3; justify-self: start; margin-top: 10px; }
   .learn__steps .step { padding-bottom: 22px; }
 }
+
+
+/* ==========================================================================
+   Illustrated panels: "What is COIL" diagram and "How will the learning happen"
+   Four accent colours so the panels read as drawings, not plain boxes.
+   ========================================================================== */
+:root {
+  --sky: #6FC3EE;
+  --mint: #86D6B4;
+  --coral: #F4A27C;
+}
+
+/* ---------- What is COIL: two classrooms on a call, linked both ways ---------- */
+.bridge {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: clamp(24px, 3vw, 40px) clamp(18px, 2.6vw, 36px) clamp(22px, 2.6vw, 32px);
+  background:
+    radial-gradient(rgba(255, 255, 255, .075) 1px, transparent 1.5px) 0 0 / 18px 18px,
+    radial-gradient(70% 60% at 100% 0%, rgba(12, 77, 139, .6) 0%, rgba(12, 77, 139, 0) 70%),
+    linear-gradient(160deg, var(--navy-900) 0%, #0A274B 100%);
+}
+.bridge::before {
+  content: "";
+  position: absolute;
+  right: -90px;
+  top: -90px;
+  width: 240px;
+  height: 240px;
+  border: 1px solid rgba(221, 174, 104, .28);
+  border-radius: 50%;
+  box-shadow: 0 0 0 28px rgba(221, 174, 104, .05), 0 0 0 60px rgba(111, 195, 238, .04);
+  pointer-events: none;
+}
+.bridge__rooms {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(56px, 120px) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+}
+.room { display: grid; justify-items: center; gap: 2px; text-align: center; color: var(--gold-400); }
+.room--partner { color: var(--sky); }
+.room__art { width: min(100%, 210px); height: auto; margin-bottom: 12px; overflow: visible; }
+.room__screen { fill: rgba(255, 255, 255, .06); stroke: currentColor; stroke-width: 1.6; }
+.room__tile rect { fill: rgba(255, 255, 255, .08); }
+.room__ui rect { fill: rgba(255, 255, 255, .2); }
+.room__dots circle { fill: var(--navy-900); }
+.room__base { fill: currentColor; opacity: .9; }
+.p-gold { fill: var(--gold-400); }
+.p-sky { fill: var(--sky); }
+.p-mint { fill: var(--mint); }
+.p-coral { fill: var(--coral); }
+.room strong { font-family: var(--serif); font-weight: 700; font-size: clamp(1.02rem, 1.5vw, 1.22rem); line-height: 1.2; color: var(--white); }
+.room__place { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; color: rgba(255, 255, 255, .74); }
+.room__place svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.room--home .room__place svg { color: var(--gold-400); }
+.room--partner .room__place svg { color: var(--sky); }
+
+.bridge__wire { align-self: start; padding-top: 4px; }
+.bridge__wire svg { display: block; width: 100%; height: auto; overflow: visible; }
+.wire { fill: none; stroke-width: 1.6; stroke-dasharray: 3 6; stroke-linecap: round; }
+.wire--out { stroke: var(--gold-400); }
+.wire--in { stroke: var(--sky); }
+.wire__spark--out { fill: var(--gold-300); }
+.wire__spark--in { fill: #C9ECFF; }
+.wire__hub { fill: var(--navy-900); stroke: rgba(255, 255, 255, .5); stroke-width: 1.2; }
+.wire__globe { fill: none; stroke: var(--white); stroke-width: 1.3; stroke-linecap: round; }
+
+.bridge__label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: clamp(18px, 2.4vw, 26px) 0 14px;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .66);
+}
+.bridge__label::before, .bridge__label::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, .2); }
+
+.bridge__links { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0; width: auto; max-width: none; }
+.bridge__links li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .055);
+  font-size: .93rem;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+  color: var(--white);
+  transition: transform .3s var(--ease), background-color .3s, border-color .3s;
+}
+.bridge__links li::before, .bridge__links li::after { content: none; }
+.bridge__links li:hover { transform: translateY(-2px); background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .26); }
+.chip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: var(--gold-400);
+  background: rgba(221, 174, 104, .18);
+}
+.chip svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.chip--sky { color: var(--sky); background: rgba(111, 195, 238, .18); }
+.chip--mint { color: var(--mint); background: rgba(134, 214, 180, .18); }
+.chip--coral { color: var(--coral); background: rgba(244, 162, 124, .18); }
+.bridge figcaption { position: relative; margin-top: 20px; padding-top: 16px; }
+
+/* ---------- How will the learning happen: four coloured stages on a path ---------- */
+.learn__steps {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(rgba(255, 255, 255, .075) 1px, transparent 1.5px) 0 0 / 18px 18px,
+    radial-gradient(70% 50% at 100% 0%, rgba(12, 77, 139, .6) 0%, rgba(12, 77, 139, 0) 70%),
+    linear-gradient(160deg, var(--navy-900) 0%, #0A274B 100%);
+}
+.learn__steps::before {
+  content: "";
+  position: absolute;
+  right: -110px;
+  bottom: -110px;
+  width: 280px;
+  height: 280px;
+  border: 1px solid rgba(111, 195, 238, .26);
+  border-radius: 50%;
+  box-shadow: 0 0 0 30px rgba(111, 195, 238, .045), 0 0 0 64px rgba(221, 174, 104, .04);
+  pointer-events: none;
+}
+.learn__steps .h2, .learn__steps .steps { position: relative; }
+.learn__steps .steps { margin-top: 34px; }
+/* the path that joins the four stages, coloured to match them */
+.learn__steps .steps::before {
+  top: 30px;
+  bottom: 62px;
+  left: 29px;
+  width: 2px;
+  border: 0;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--gold-400) 0%, var(--sky) 36%, var(--mint) 68%, var(--coral) 100%);
+  opacity: .55;
+}
+.learn__steps .steps::after {
+  content: "";
+  position: absolute;
+  left: 25px;
+  top: 30px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, .18), 0 0 14px 2px rgba(255, 255, 255, .7);
+  animation: step-travel 7s cubic-bezier(.5, 0, .5, 1) infinite;
+}
+@keyframes step-travel {
+  0% { top: 30px; opacity: 0; }
+  8% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { top: calc(100% - 70px); opacity: 0; }
+}
+.learn__steps .step { --c: var(--gold-400); --c-bg: #2A3550; grid-template-columns: 60px 1fr; column-gap: 20px; padding-bottom: 28px; }
+.learn__steps .step--sky { --c: var(--sky); --c-bg: #17406B; }
+.learn__steps .step--mint { --c: var(--mint); --c-bg: #1A4A5E; }
+.learn__steps .step--coral { --c: var(--coral); --c-bg: #3A3852; }
+.step__badge {
+  position: relative;
+  z-index: 1;
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 1px solid var(--c);
+  border-radius: 18px;
+  background: var(--c-bg);
+  color: var(--c);
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, .7);
+  transition: transform .35s var(--ease);
+}
+.step:hover .step__badge { transform: translateY(-3px) rotate(-3deg); }
+.step__badge svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.step__badge .step__lens { fill: var(--c-bg); }
+.step__badge b {
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--c);
+  color: var(--navy-900);
+  font-family: var(--sans);
+  font-size: .78rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.learn__steps .step h3 { margin-top: 4px; color: var(--c); }
+
+@media (max-width: 760px) {
+  .bridge { grid-template-columns: none; justify-items: stretch; gap: 0; }
+  .bridge__links { width: auto; max-width: none; }
+}
+@media (max-width: 460px) {
+  .bridge__links { grid-template-columns: 1fr; }
+  .room strong { font-size: .98rem; }
+  .room__place { font-size: .76rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .learn__steps .steps::after, .wire__spark { display: none; }
+}
