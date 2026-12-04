@@ -1970,3 +1970,31 @@ ol.objectives li::before {
 @media (max-width: 760px) {
   .team__groups { grid-template-columns: 1fr; }
 }
+
+/* "Teams may register for more than one theme" */
+.reg-multi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 22px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--gold-500);
+  border-radius: 0 6px 6px 0;
+  background: var(--cream);
+  font-size: .96rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.reg-multi strong { font-weight: 600; }
+.reg-multi__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(209, 173, 107, .22);
+  color: var(--gold-700);
+}
+.reg-multi__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+
