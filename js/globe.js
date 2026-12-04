@@ -175,7 +175,13 @@
     return [half + x * RADIUS * half, half - y * RADIUS * half, z, shown];
   }
 
+  var PALETTES = {
+    gold: { line: '240, 217, 168', trail: '255, 236, 190', head: '#FFF6DE', glow: '255, 220, 150', dot: '240, 217, 168' },
+    red:  { line: '255, 112, 96',  trail: '255, 128, 110', head: '#FFE3DC', glow: '255, 80, 64',   dot: '255, 140, 120' }
+  };
+
   function drawLinks(spin, time) {
+    var C = PALETTES[host.getAttribute('data-links')] || PALETTES.gold;
     var cs = Math.cos(spin);
     var ss = Math.sin(spin);
     var unit = size / 720;
@@ -187,7 +193,7 @@
       var p = route.pts.map(function (v) { return project(v, cs, ss); });
 
       // the faint standing line
-      ctx.strokeStyle = 'rgba(240, 217, 168, 0.34)';
+      ctx.strokeStyle = 'rgba(' + C.line + ', 0.4)';
       ctx.lineWidth = 1.1 * unit;
       ctx.beginPath();
       var pen = false;
@@ -207,7 +213,7 @@
       for (var k = Math.max(1, head - tail); k <= head; k++) {
         if (!p[k][3] || !p[k - 1][3]) continue;
         var f = 1 - (head - k) / tail;
-        ctx.strokeStyle = 'rgba(255, 236, 190, ' + (0.95 * f).toFixed(3) + ')';
+        ctx.strokeStyle = 'rgba(' + C.trail + ', ' + (0.95 * f).toFixed(3) + ')';
         ctx.lineWidth = (1.2 + 1.5 * f) * unit;
         ctx.beginPath();
         ctx.moveTo(p[k - 1][0], p[k - 1][1]);
@@ -215,8 +221,8 @@
         ctx.stroke();
       }
       if (u <= 1 && p[head][3]) {
-        ctx.fillStyle = '#FFF6DE';
-        ctx.shadowColor = 'rgba(255, 220, 150, 0.95)';
+        ctx.fillStyle = C.head;
+        ctx.shadowColor = 'rgba(' + C.glow + ', 0.95)';
         ctx.shadowBlur = 10 * unit;
         ctx.beginPath();
         ctx.arc(p[head][0], p[head][1], 2.4 * unit, 0, Math.PI * 2);
@@ -234,7 +240,7 @@
         if (!calm) {
           for (var ring = 0; ring < 2; ring++) {
             var t = ((time / 3.6) + ring * 0.5) % 1;
-            ctx.strokeStyle = 'rgba(255, 236, 190, ' + (0.7 * (1 - t) * fade).toFixed(3) + ')';
+            ctx.strokeStyle = 'rgba(' + C.trail + ', ' + (0.7 * (1 - t) * fade).toFixed(3) + ')';
             ctx.lineWidth = 1.3 * unit;
             ctx.beginPath();
             ctx.arc(q[0], q[1], (6 + 20 * t) * unit, 0, Math.PI * 2);
@@ -246,7 +252,7 @@
         ctx.arc(q[0], q[1], 4.6 * unit, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        ctx.fillStyle = 'rgba(240, 217, 168, ' + (0.95 * fade).toFixed(3) + ')';
+        ctx.fillStyle = 'rgba(' + C.dot + ', ' + (0.95 * fade).toFixed(3) + ')';
         ctx.beginPath();
         ctx.arc(q[0], q[1], 2.6 * unit, 0, Math.PI * 2);
         ctx.fill();
@@ -271,8 +277,11 @@
   var visible = true;
   var began = 0;
   var last = 0;
+  var spin = START;
+  var velocity = 0;        // radians per second added by a flick; fades out
+  var dragging = false;
 
-  function draw(spin, time) {
+  function draw(time) {
     gl.uniform1f(uSpin, spin);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -284,29 +293,80 @@
     if (!running) return;
     window.requestAnimationFrame(frame);
     if (ts - last < 30) return;         // about 30 frames a second is plenty for a slow turn
+    var dt = last ? Math.min(0.1, (ts - last) / 1000) : 0;
     last = ts;
     if (!began) began = ts;
-    var time = (ts - began) / 1000;
+    if (!dragging) {
+      spin += (calm ? 0 : TURN) * dt + velocity * dt;
+      velocity *= Math.pow(0.04, dt);   // a flick dies away in about a second
+      if (Math.abs(velocity) < 0.002) velocity = 0;
+    }
     resize();
-    draw(START + time * TURN, time);
+    draw((ts - began) / 1000);
   }
 
   function setRunning(on) {
-    if (calm) return;
+    if (calm && !dragging && !velocity) on = false;
     if (on && !running) {
       running = true;
+      last = 0;
       window.requestAnimationFrame(frame);
     } else if (!on) {
       running = false;
     }
   }
 
+  /* ---------- Drag to turn the Earth ---------- */
+  // Mouse: drag anywhere on the globe. Touch: a sideways swipe turns it,
+  // an up-and-down swipe still scrolls the page (touch-action: pan-y).
+  function onGlobe(e) {
+    var r = host.getBoundingClientRect();
+    var dx = e.clientX - (r.left + r.width / 2);
+    var dy = e.clientY - (r.top + r.height / 2);
+    return Math.sqrt(dx * dx + dy * dy) <= r.width / 2 * RADIUS * 1.04;
+  }
+  var lastX = 0;
+  var lastT = 0;
+  host.addEventListener('pointerdown', function (e) {
+    if (!onGlobe(e) || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    dragging = true;
+    velocity = 0;
+    lastX = e.clientX;
+    lastT = e.timeStamp;
+    host.classList.add('is-dragging');
+    try { host.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+    setRunning(true);
+  });
+  host.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var perPixel = Math.PI / (host.clientWidth * RADIUS);   // half a turn across the globe's width
+    var d = (e.clientX - lastX) * perPixel;
+    var dt = Math.max(1, e.timeStamp - lastT) / 1000;
+    spin -= d;
+    velocity = 0.7 * velocity + 0.3 * (-d / dt);
+    lastX = e.clientX;
+    lastT = e.timeStamp;
+    if (calm) draw(0);
+  });
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    host.classList.remove('is-dragging');
+    if (e && e.timeStamp - lastT > 120) velocity = 0;   // held still before letting go
+    velocity = Math.max(-4, Math.min(4, velocity));
+    if (calm) velocity = 0;
+    setRunning(visible && !document.hidden);
+  }
+  host.addEventListener('pointerup', endDrag);
+  host.addEventListener('pointercancel', endDrag);
+  host.addEventListener('lostpointercapture', endDrag);
+
   function start() {
     resize();
-    draw(START, 0);
+    draw(0);
     host.classList.add('is-live');
     if (calm) {
-      window.addEventListener('resize', function () { if (resize()) draw(START, 0); });
+      window.addEventListener('resize', function () { if (resize()) draw(0); });
       return;
     }
     if ('IntersectionObserver' in window) {

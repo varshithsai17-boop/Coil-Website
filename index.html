@@ -84,7 +84,7 @@
       <!-- Rotating Earth (NASA imagery) with links between classrooms. js/globe.js draws it;
            the still image underneath shows if the browser cannot. -->
       <div class="hero__art" aria-hidden="true">
-        <div class="globe" data-globe>
+        <div class="globe" data-globe data-links="red">
           <img class="globe__fallback" src="assets/img/globe.svg" width="720" height="720" alt="">
           <canvas class="globe__earth"></canvas>
           <canvas class="globe__links"></canvas>
@@ -184,36 +184,95 @@
           <h2 class="h2" id="why-title">Why <em>COIL?</em></h2>
         </header>
 
-        <ul class="cards cards--4">
-          <li class="card reveal">
-            <span class="card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>
-            </span>
-            <h3 class="card__title">Accessible</h3>
+        <!-- Four reasons as entry stamps on a passport page: international learning, no travel. -->
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+          <filter id="why-ink" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise"/>
+            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -0.85 1.32" result="speckle"/>
+            <feComposite in="SourceGraphic" in2="speckle" operator="in" result="inked"/>
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="warp"/>
+            <feDisplacementMap in="inked" in2="warp" scale="1.6"/>
+          </filter>
+        </svg>
+        <div class="passport reveal">
+          <div class="passport__head">
+            <span class="passport__brand">COIL</span>
+            <span class="passport__sub">Collaborative Online International Learning</span>
+            <span class="passport__note">No travel required</span>
+          </div>
+          <ul class="visas">
+          <li class="visa visa--ink-blue reveal">
+            <div class="visa__stamp">
+            <svg class="stamp__svg" viewBox="0 0 160 160" aria-hidden="true">
+              <g filter="url(#why-ink)">
+                <circle class="stamp__ring" cx="80" cy="80" r="72"/>
+                <circle class="stamp__ring stamp__ring--thin" cx="80" cy="80" r="66"/>
+                <circle class="stamp__ring stamp__ring--thin" cx="80" cy="80" r="38"/>
+                <path id="why-arc-top-1" d="M26 80a54 54 0 0 1 108 0" fill="none"/>
+                <path id="why-arc-bot-1" d="M19 80a61 61 0 0 0 122 0" fill="none"/>
+                <text class="stamp__arc"><textPath href="#why-arc-top-1" startOffset="50%" text-anchor="middle">ACCESSIBLE</textPath></text>
+                <text class="stamp__arc stamp__arc--small"><textPath href="#why-arc-bot-1" startOffset="50%" text-anchor="middle">NO TRAVEL NEEDED</textPath></text>
+                <path class="stamp__star" d="M14 80l3-2v4zM146 80l-3-2v4z"/>
+                <g class="stamp__icon" transform="translate(56 56) scale(2)"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></g>
+              </g>
+            </svg>
+            </div>
+            <h3 class="visa__title">Accessible</h3>
             <p>It makes international learning accessible without the cost and logistics of travel.</p>
           </li>
-          <li class="card reveal">
-            <span class="card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.5"/><path d="M2.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5M15 15.1c2.700-.5 5 1 6 3.900"/></svg>
-            </span>
-            <h3 class="card__title">Peer to peer</h3>
+          <li class="visa visa--ink-red reveal">
+            <div class="visa__stamp">
+            <svg class="stamp__svg" viewBox="0 0 160 160" aria-hidden="true">
+              <g filter="url(#why-ink)">
+                <rect class="stamp__ring" x="10" y="22" width="140" height="116" rx="10"/>
+                <rect class="stamp__ring stamp__ring--thin" x="18" y="30" width="124" height="100" rx="6"/>
+                <text class="stamp__label" x="80" y="50" text-anchor="middle">PEER TO PEER</text>
+                <path class="stamp__rule" d="M34 58h92M34 110h92"/>
+                <g class="stamp__icon" transform="translate(56 60) scale(2)"><circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.5"/><path d="M2.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5M15 15.1c2.7-.5 5 1 6 3.9"/></g>
+                <text class="stamp__label stamp__label--small" x="80" y="123" text-anchor="middle">GLOBAL PEERS</text>
+              </g>
+            </svg>
+            </div>
+            <h3 class="visa__title">Peer to peer</h3>
             <p>It creates opportunities to learn directly with peers who bring different cultural and local perspectives.</p>
           </li>
-          <li class="card reveal">
-            <span class="card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 6l1.200 1.200L7.500 5M4 12l1.200 1.200L7.500 11M4 18l1.200 1.200L7.500 17"/></svg>
-            </span>
-            <h3 class="card__title">Experiential</h3>
+          <li class="visa visa--ink-green reveal">
+            <div class="visa__stamp">
+            <svg class="stamp__svg" viewBox="0 0 160 160" aria-hidden="true">
+              <g filter="url(#why-ink)">
+                <circle class="stamp__ring" cx="80" cy="80" r="72"/>
+                <circle class="stamp__ring stamp__ring--thin" cx="80" cy="80" r="66"/>
+                <circle class="stamp__ring stamp__ring--thin" cx="80" cy="80" r="38"/>
+                <path id="why-arc-top-3" d="M26 80a54 54 0 0 1 108 0" fill="none"/>
+                <path id="why-arc-bot-3" d="M19 80a61 61 0 0 0 122 0" fill="none"/>
+                <text class="stamp__arc"><textPath href="#why-arc-top-3" startOffset="50%" text-anchor="middle">EXPERIENTIAL</textPath></text>
+                <text class="stamp__arc stamp__arc--small"><textPath href="#why-arc-bot-3" startOffset="50%" text-anchor="middle">LEARN BY DOING</textPath></text>
+                <path class="stamp__star" d="M14 80l3-2v4zM146 80l-3-2v4z"/>
+                <g class="stamp__icon" transform="translate(56 56) scale(2)"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 6l1.2 1.2L7.5 5M4 12l1.2 1.2L7.5 11M4 18l1.2 1.2L7.5 17"/></g>
+              </g>
+            </svg>
+            </div>
+            <h3 class="visa__title">Experiential</h3>
             <p>It encourages experiential learning through shared tasks, discussions and collaborative outputs.</p>
           </li>
-          <li class="card reveal">
-            <span class="card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 8h14"/><path d="M5 8l-2.500 6a2.500 2.500 0 0 0 5 0L5 8zM19 8l-2.500 6a2.500 2.500 0 0 0 5 0L19 8z"/></svg>
-            </span>
-            <h3 class="card__title">Comparative</h3>
+          <li class="visa visa--ink-gold reveal">
+            <div class="visa__stamp">
+            <svg class="stamp__svg" viewBox="0 0 160 160" aria-hidden="true">
+              <g filter="url(#why-ink)">
+                <rect class="stamp__ring" x="10" y="22" width="140" height="116" rx="10"/>
+                <rect class="stamp__ring stamp__ring--thin" x="18" y="30" width="124" height="100" rx="6"/>
+                <text class="stamp__label" x="80" y="50" text-anchor="middle">COMPARATIVE</text>
+                <path class="stamp__rule" d="M34 58h92M34 110h92"/>
+                <g class="stamp__icon" transform="translate(56 60) scale(2)"><path d="M12 4v16M7 20h10M5 8h14"/><path d="M5 8l-2.5 6a2.5 2.5 0 0 0 5 0L5 8zM19 8l-2.5 6a2.5 2.5 0 0 0 5 0L19 8z"/></g>
+                <text class="stamp__label stamp__label--small" x="80" y="123" text-anchor="middle">MANY CONTEXTS</text>
+              </g>
+            </svg>
+            </div>
+            <h3 class="visa__title">Comparative</h3>
             <p>It helps students understand global issues by comparing how they are experienced in different contexts.</p>
           </li>
-        </ul>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -481,7 +540,6 @@
                   <dl class="detail__foot">
                     <div><dt>Participation</dt><dd>A minimum of 5 members per team. Any number of teams from a university, up to a maximum of 50 students per university.</dd></div>
                     <div><dt>Registration deadline</dt><dd data-deadline-date="1">25 January 2027</dd></div>
-                    <div class="detail__cta"><a class="btn btn--navy" href="#registration" data-register="1">Go to registration</a></div>
                   </dl>
                 </div>
               </div>
@@ -557,7 +615,6 @@
                   <dl class="detail__foot">
                     <div><dt>Participation</dt><dd>A minimum of 5 members per team. Any number of teams from a university, up to a maximum of 50 students per university.</dd></div>
                     <div><dt>Registration deadline</dt><dd data-deadline-date="2">20 January 2027</dd></div>
-                    <div class="detail__cta"><a class="btn btn--navy" href="#registration" data-register="2">Go to registration</a></div>
                   </dl>
                 </div>
               </div>
@@ -644,7 +701,6 @@
                   <dl class="detail__foot">
                     <div><dt>Participation</dt><dd>A minimum of 5 members per team. Any number of teams from a university, up to a maximum of 50 students per university.</dd></div>
                     <div><dt>Registration deadline</dt><dd data-deadline-date="3">25 January 2027</dd></div>
-                    <div class="detail__cta"><a class="btn btn--navy" href="#registration" data-register="3">Go to registration</a></div>
                   </dl>
                 </div>
               </div>
@@ -721,7 +777,6 @@
                   <dl class="detail__foot">
                     <div><dt>Participation</dt><dd>A minimum of 5 members per team. Any number of teams from a university, up to a maximum of 50 students per university.</dd></div>
                     <div><dt>Registration deadline</dt><dd data-deadline-date="4">25 January 2027</dd></div>
-                    <div class="detail__cta"><a class="btn btn--navy" href="#registration" data-register="4">Go to registration</a></div>
                   </dl>
                 </div>
               </div>
@@ -798,7 +853,6 @@
                   <dl class="detail__foot">
                     <div><dt>Participation</dt><dd>A minimum of 5 members per team. Any number of teams from a university, up to a maximum of 50 students per university.</dd></div>
                     <div><dt>Registration deadline</dt><dd data-deadline-date="5">25 January 2027</dd></div>
-                    <div class="detail__cta"><a class="btn btn--navy" href="#registration" data-register="5">Go to registration</a></div>
                   </dl>
                 </div>
               </div>

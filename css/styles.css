@@ -1998,3 +1998,119 @@ ol.objectives li::before {
 }
 .reg-multi__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
 
+/* Theme details no longer carry a register button; two columns are enough. */
+.detail__foot { grid-template-columns: 1.5fr 1fr; }
+@media (max-width: 760px) { .detail__foot { grid-template-columns: 1fr; } }
+
+/* The globe can be turned by dragging (js/globe.js). Only the globe takes the
+   pointer; the rest of the hero art stays click-through. */
+.globe.is-live { pointer-events: auto; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.globe.is-live.is-dragging { cursor: grabbing; }
+
+
+/* ==========================================================================
+   Why COIL: a passport page with four entry stamps
+   ========================================================================== */
+.passport {
+  position: relative;
+  margin-top: clamp(24px, 3vw, 36px);
+  padding: 0 clamp(18px, 3vw, 40px) clamp(26px, 3vw, 38px);
+  border: 1px solid #E3D6BE;
+  border-radius: 8px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='40' viewBox='0 0 240 40'%3E%3Cpath d='M0 20 Q30 4 60 20 T120 20 T180 20 T240 20' fill='none' stroke='%23C9B48A' stroke-opacity='.22' stroke-width='1'/%3E%3Cpath d='M0 28 Q30 12 60 28 T120 28 T180 28 T240 28' fill='none' stroke='%236FC3EE' stroke-opacity='.14' stroke-width='1'/%3E%3C/svg%3E") 0 0 / 240px 40px,
+    radial-gradient(120% 90% at 50% 0%, #FFFDF8 0%, #F7EFE0 100%);
+  box-shadow: 0 1px 0 #fff inset, 0 24px 40px -28px rgba(11, 31, 58, .45);
+}
+.passport::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px dashed rgba(156, 116, 38, .28);
+  border-radius: 5px;
+  pointer-events: none;
+}
+.passport__head {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 22px 0 16px;
+  margin-bottom: clamp(12px, 2vw, 22px);
+  border-bottom: 1px solid #E3D6BE;
+}
+.passport__brand { font-family: var(--serif); font-weight: 700; font-size: 1.5rem; letter-spacing: .12em; color: var(--ink); }
+.passport__sub { font-size: .72rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.passport__note {
+  margin-left: auto;
+  padding: 4px 12px;
+  border: 1px solid rgba(194, 65, 45, .5);
+  border-radius: 3px;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #B23A27;
+  transform: rotate(-2deg);
+}
+.visas {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(18px, 3vw, 44px);
+}
+.visa { --ink: #1F4E8C; --tilt: -7deg; text-align: left; }
+.visa--ink-red { --ink: #B23A27; --tilt: 5deg; }
+.visa--ink-green { --ink: #2B7556; --tilt: -3deg; }
+.visa--ink-gold { --ink: #8F6A1F; --tilt: 6deg; }
+.visa__stamp { width: clamp(130px, 13vw, 168px); margin: 4px 0 16px 2px; }
+.stamp__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--ink);
+  opacity: .94;
+  mix-blend-mode: multiply;
+  transform: rotate(var(--tilt));
+  transition: transform .45s var(--ease), opacity .3s;
+}
+.visa:hover .stamp__svg { transform: rotate(0deg) scale(1.05); opacity: 1; }
+.stamp__ring { fill: none; stroke: currentColor; stroke-width: 4.2; }
+.stamp__ring--thin { stroke-width: 1.8; }
+.stamp__rule { fill: none; stroke: currentColor; stroke-width: 1.8; }
+.stamp__star { fill: currentColor; }
+.stamp__icon { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.stamp__arc, .stamp__label { fill: currentColor; font-family: var(--sans); font-weight: 800; font-size: 14.5px; letter-spacing: 2.2px; }
+.stamp__arc--small, .stamp__label--small { font-size: 9.5px; letter-spacing: 1.6px; font-weight: 700; }
+.visa__title { font-family: var(--serif); font-weight: 700; font-size: 1.5rem; line-height: 1.15; color: var(--ink); }
+.visa p { margin-top: 6px; font-size: .98rem; line-height: 1.62; color: var(--body); }
+
+/* The stamp is pressed onto the page as it scrolls in. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .visa.reveal { transform: none; }
+  .js .visa.reveal .stamp__svg { opacity: 0; transform: rotate(var(--tilt)) scale(1.45); }
+  .js .visa.reveal.is-in .stamp__svg {
+    animation: stamp-press .55s cubic-bezier(.3, 1.4, .5, 1) forwards;
+    animation-delay: inherit;
+  }
+  .js .visas .visa:nth-child(2) .stamp__svg { animation-delay: .12s; }
+  .js .visas .visa:nth-child(3) .stamp__svg { animation-delay: .24s; }
+  .js .visas .visa:nth-child(4) .stamp__svg { animation-delay: .36s; }
+}
+@keyframes stamp-press {
+  0% { opacity: 0; transform: rotate(var(--tilt)) scale(1.45); }
+  60% { opacity: .95; transform: rotate(var(--tilt)) scale(.96); }
+  100% { opacity: .94; transform: rotate(var(--tilt)) scale(1); }
+}
+
+@media (max-width: 1060px) {
+  .visas { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
+}
+@media (max-width: 560px) {
+  .passport__sub { display: none; }
+  .visas { grid-template-columns: 1fr; }
+  .visa { display: grid; grid-template-columns: 104px 1fr; column-gap: 16px; align-items: start; }
+  .visa__stamp { grid-row: span 2; width: 100px; margin: 0; }
+  .visa__title { margin-top: 6px; font-size: 1.35rem; }
+}
