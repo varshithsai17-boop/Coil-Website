@@ -23,5 +23,5 @@ window.COIL_CONFIG = {
   openLabel: "Registrations are open",
 
   // Optional enquiries email shown in the footer, for example "coil@christuniversity.in".
-  contactEmail: ""
+  contactEmail: "coil.programme.brc@christuniversity.in"
 };
